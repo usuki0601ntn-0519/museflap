@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Flap Your Wings モック</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    
+      <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="net" aria-hidden="true"></canvas>
+    <div class="scan" id="scan" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <main>
+      <!-- ================= HERO : the drawing itself, expanded ================= -->
+      <header class="hero" id="hero">
+        <div class="hero-art" id="heroArt" aria-hidden="true">
+          <svg class="bird" id="birdSvg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <defs>
+              <clipPath id="bodyClip"><path id="bodyClipPath" d="" /></clipPath>
+              <clipPath id="tailClip1"><path id="tailClipPath1" d="" /></clipPath>
+              <clipPath id="tailClip2"><path id="tailClipPath2" d="" /></clipPath>
+              <clipPath id="tailClip3"><path id="tailClipPath3" d="" /></clipPath>
+              <clipPath id="tailClip4"><path id="tailClipPath4" d="" /></clipPath>
+              <clipPath id="tailClip5"><path id="tailClipPath5" d="" /></clipPath>
+            </defs>
+
+            <!-- crystal shards of light on the left of the frame, kept
+                 clear of the bird : flat facets with hard outline edges —
+                 no gradient smudge anywhere -->
+            <g id="glowCore" data-depth="3" stroke-linejoin="miter">
+              <polygon points="320,115 362,300 535,320 362,340 320,525 278,340 105,320 278,300" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.30)" stroke-width="1" />
+              <polygon points="320,220 338,302 425,320 338,338 320,420 302,338 215,320 302,302" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.38)" stroke-width="1" />
+              <polygon points="150,58 172,104 218,120 172,136 150,182 128,136 82,120 128,104" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
+              <polygon points="320,268 330,310 372,320 330,330 320,372 310,330 268,320 310,310" fill="rgba(255,255,255,0.30)" />
+            </g>
+
+            <!-- wind lines flowing off the wing, right side -->
+            <g id="windGroup" data-depth="16" fill="none" stroke-linecap="butt"></g>
+
+            <!-- left garden : angular flowers, square spirals, shard cluster -->
+            <g id="gardenGroup" data-depth="12">
+              <g id="shardGroup"></g>
+              <g id="flower1"></g>
+              <g id="flower2"></g>
+              <g id="spiralsGroup" fill="none" stroke-linecap="butt"></g>
+              <g id="curlsGroup" fill="none" stroke-linecap="butt"></g>
+              <g id="titleFringe"></g>
+            </g>
+
+            <!-- the bird -->
+            <g id="birdFloat">
+              <!-- the whole bird lies across the frame, rotated -35 degrees :
+                   far more horizontal than upright, wing riding high on top,
+                   but not a flat side view — a diagonal climb, crest leading
+                   at the upper left and wing and tail streaming down to the
+                   right. Five degrees further down than the -30 version, so
+                   the beak tip settles roughly 0.8cm lower on screen and the
+                   bird's heading tips slightly downward; shape and size are
+                   unchanged. The group is scaled 0.8 about the rotation centre
+                   and shifted right and down, so the bird sits further into
+                   the right of the frame while the whole wing — root to
+                   tip — still stays inside it instead of clipping at the
+                   top and right edges -->
+              <g id="bird" transform="translate(47 150) rotate(-35 620 390) translate(620 390) scale(0.8) translate(-620 -390)">
+                <g id="tailGroup"></g>
+                <g id="wingFar"></g>
+                <!-- head and torso are scaled down around the wing root
+                     (575,385) so the wing and tail — left at full size —
+                     carry the composition -->
+                <g id="bodyGroup" transform="translate(575 385) scale(0.7) translate(-575 -385)">
+                  <path id="bodyPath" class="draw" fill="rgba(16,16,20,0.55)" stroke="#e9e9ef" stroke-width="1.8" d="" />
+                  <g id="bodyPatterns" clip-path="url(#bodyClip)"></g>
+                  <path id="bodyShade" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1" d="" />
+                </g>
+                <g id="wingGroup">
+                  <g id="coverts"></g>
+                  <g id="feathersNear"></g>
+                </g>
+                <g id="headGroup" transform="translate(575 385) scale(0.7) translate(-575 -385)"></g>
+              </g>
+            </g>
+
+            <!-- scattered mini motifs from the drawing -->
+            <g id="miniMotifs"></g>
+            <!-- intro scatter : fine shards & diamond flecks strewn over the
+                 whole frame, generated in JS — no big star anywhere -->
+            <g id="introShards"></g>
+            <!-- light pulses travelling the wing -->
+            <g id="pulseDots" fill="#ffffff">
+              <path class="pulse-dot" d="M-4.5,0 L0,-4.5 L4.5,0 L0,4.5 Z" opacity="0" />
+              <path class="pulse-dot" d="M-3.4,0 L0,-3.4 L3.4,0 L0,3.4 Z" opacity="0" />
+              <path class="pulse-dot" d="M-4,0 L0,-4 L4,0 L0,4 Z" opacity="0" />
+            </g>
+          </svg>
+        </div>
+        <div class="hero-shade" aria-hidden="true"></div>
+
+        <p class="corner tl">LINE ART — ZENTANGLE<span class="rule"></span></p>
+        <p class="corner tr">MONOCHROME / LIGHT<span class="rule"></span></p>
+        <p class="script-tl" id="scriptTl">Always try to Something new</p>
+
+        <div class="title-block">
+          <p class="kicker">GEOMETRIC STUDY — VECTOR &amp; LIGHT</p>
+          <h1 class="title" id="mainTitle" aria-label="Flap Your Wings">
+            <span class="line" data-line="FLAP YOUR"></span>
+            <span class="line" data-line="WINGS"></span>
+          </h1>
+          <p class="title-script" id="titleScript">for the future</p>
+          <p class="title-jp">幾何学の翼が、画面いっぱいに広がる。</p>
+        </div>
+
+        <p class="sig" aria-hidden="true">nat</p>
+        <div class="scroll-hint" aria-hidden="true"><span class="wire-up"></span><span>SCROLL</span><span class="wire"></span></div>
+      </header>
+
+      <!-- ================= ZONE 01 : THE WING — sea of scales ================= -->
+      <section class="zone" id="zone-wing">
+        <div class="zone-art" aria-hidden="true">
+          <svg id="scaleSeaBg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"></svg>
+        </div>
+        <div class="zone-inner">
+          <div class="zone-head reveal">
+            <p class="zone-no">01</p>
+            <p class="kicker">ZONE — THE WING</p>
+            <h2 class="zone-title">SEA OF SCALES</h2>
+            <p class="zone-sub">翼 — 鱗模様の海</p>
+            <p class="zone-text">右へ、右へ。翼は画面の端まで伸びていく。一枚の羽の中に鱗のような模様が何層にも重なり、光を受けて静かにうねる。</p>
+            <p class="zone-text">原画の羽の密度を、そのままページの地肌にした。どこまで潜っても、鱗模様が続いていく。</p>
+          </div>
+          <div class="band-full reveal" aria-hidden="true">
+            <svg id="featherBand" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ZONE 02 : THE GARDEN — flowers & spirals ================= -->
+      <section class="zone" id="zone-garden">
+        <div class="zone-art" aria-hidden="true">
+          <svg id="gardenBg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"></svg>
+        </div>
+        <div class="zone-inner">
+          <div class="zone-head right reveal">
+            <p class="zone-no">02</p>
+            <p class="kicker">ZONE — THE GARDEN</p>
+            <h2 class="zone-title">FLOWERS &amp; SPIRALS</h2>
+            <p class="zone-sub">花と渦巻きの庭</p>
+            <p class="zone-text">翼の付け根の左側には、角で構成された庭が広がる。尖った花弁の幾何学花、角ばった螺旋、直線で組まれた蔓のグリッド。</p>
+            <p class="zone-text">中心ではダイヤとシャードが等間隔に密集し、原画いちばんの密度を精密な格子で再構成する。光が集まると、格子が規則正しく明滅する。</p>
+          </div>
+          <div class="band-full reveal" aria-hidden="true">
+            <svg id="gardenBand" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ZONE 03 : THE BAND — geometric hem ================= -->
+      <section class="zone" id="zone-band">
+        <div class="zone-art" aria-hidden="true">
+          <svg id="bandBg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"></svg>
+        </div>
+        <div class="zone-inner">
+          <div class="zone-head reveal">
+            <p class="zone-no">03</p>
+            <p class="kicker">ZONE — THE BAND</p>
+            <h2 class="zone-title">GEOMETRIC BAND</h2>
+            <p class="zone-sub">幾何学の帯</p>
+            <p class="zone-text">原画の下辺を走る、三角とジグザグと迷路の帯。鳥の裾を飾るこの幾何学が、ページの足元にもそのまま流れ込む。</p>
+            <p class="zone-text">幾何学とデジタルの光が交わる場所。線は精密に、光は鋭く、世界はモノクロのまま。</p>
+          </div>
+          <div class="band-full reveal" aria-hidden="true">
+            <svg id="geoBand" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FINALE ================= -->
+      <footer class="finale" id="finale">
+        <div class="zone-art" aria-hidden="true">
+          <svg id="finaleBg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice"></svg>
+        </div>
+        <div class="zone-inner reveal">
+          <p class="kicker" style="justify-content:center;">FINALE</p>
+          <p class="big-script">Always try to<br />Something new</p>
+          <p class="fin-jp">新しい何かに、いつも挑む。</p>
+          <span class="fin-sig">nat</span>
+          <div class="fin-rule"></div>
+          <p class="fin-note">FLAP YOUR WINGS FOR THE FUTURE — WING GEOMETRY, RECONSTRUCTED IN LIGHT</p>
+        </div>
+      </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js"></script>
+    
+      <script src="./script.js"></script>
+  </body>
+</html>

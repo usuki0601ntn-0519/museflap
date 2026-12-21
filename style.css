@@ -1,0 +1,366 @@
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    
+      :root {
+        color-scheme: dark;
+        --bg: #050506;
+        --bg-2: #0a0a0c;
+        --ink: #f4f4f6;
+        --silver: #c9c9d1;
+        --gray: #8b8b95;
+        --dim: #55555e;
+        --line: rgba(238, 238, 244, 0.88);
+        --serif: "Cinzel", "Times New Roman", serif;
+        --blackletter: "Cinzel", "Times New Roman", serif;
+        --gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--gothic);
+        font-weight: 300;
+        line-height: 1.9;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection { background: #f4f4f6; color: #050506; }
+
+      /* ---------- fixed layers ---------- */
+      #net {
+        position: fixed; inset: 0;
+        width: 100%; height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .vignette {
+        position: fixed; inset: 0; z-index: 3; pointer-events: none;
+        background:
+          linear-gradient(115deg, rgba(0,0,0,0.5) 0%, transparent 26%, transparent 74%, rgba(0,0,0,0.5) 100%),
+          linear-gradient(to bottom, rgba(0,0,0,0.35), transparent 18%, transparent 82%, rgba(0,0,0,0.5));
+      }
+      .scan {
+        position: fixed; left: 0; right: 0; top: -12vh; height: 12vh; z-index: 3;
+        pointer-events: none; opacity: 0;
+        background: linear-gradient(to bottom, transparent 0%, transparent 80%, rgba(255,255,255,0.3) 80%, rgba(255,255,255,0.3) 91%, #ffffff 91%, #ffffff 100%);
+        mix-blend-mode: screen;
+      }
+      .grain {
+        position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0.5;
+        background-image: repeating-linear-gradient(to bottom, rgba(255,255,255,0.022) 0 1px, transparent 1px 3px);
+      }
+      main { position: relative; z-index: 1; }
+
+      /* ---------- HERO ---------- */
+      .hero {
+        position: relative;
+        min-height: 100svh;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .hero-art {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+        z-index: 1;
+      }
+      .hero-art svg.bird {
+        display: block; width: 100%; height: 100%;
+      }
+      .hero-shade {
+        position: absolute; inset: 0; z-index: 2; pointer-events: none;
+        background:
+          linear-gradient(to top, rgba(5,5,6,0.94) 0%, rgba(5,5,6,0.36) 23%, transparent 44%),
+          linear-gradient(to bottom, rgba(5,5,6,0.78) 0%, rgba(5,5,6,0.3) 12%, transparent 26%);
+      }
+      .corner {
+        position: absolute; z-index: 4;
+        font-family: var(--serif);
+        font-size: 0.62rem; font-weight: 500;
+        letter-spacing: 0.42em;
+        color: var(--gray);
+        white-space: nowrap;
+      }
+      .corner.tl { top: 1.1rem; left: 1.2rem; }
+      .corner.tr { top: 1.1rem; right: 1.2rem; text-align: right; }
+      .corner .rule { display: block; width: 44px; height: 1px; background: var(--dim); margin-top: 0.45rem; }
+      .corner.tr .rule { margin-left: auto; }
+      .script-tl {
+        position: absolute; z-index: 4;
+        top: clamp(2.35rem, 4.6vh, 3.1rem); left: clamp(1rem, 4vw, 3rem);
+        font-family: var(--blackletter);
+        font-weight: 700;
+        font-size: clamp(1.05rem, 2.6vw, 1.7rem);
+        letter-spacing: 0.34em;
+        color: var(--silver);
+        text-shadow: 3px 3px 0 rgba(110,110,125,0.4);
+        white-space: nowrap;
+      }
+      .title-block {
+        position: absolute; z-index: 4;
+        left: clamp(0.7rem, 1.6vw, 1.4rem);
+        bottom: clamp(0.3rem, 1vh, 0.55rem);
+        max-width: min(92vw, 900px);
+      }
+      /* the black backing is back, but cut to the lettering itself :
+         a pseudo-element hugs the title block's own box with only a
+         hair of breathing room past the glyphs — no extra height, no
+         width beyond the longest line — so the patterns stay visible
+         everywhere outside the text's exact footprint */
+      .title-block::before {
+        content: "";
+        position: absolute;
+        inset: -0.12rem -0.35rem -0.08rem;
+        background: rgba(5, 5, 6, 0.88);
+        z-index: -1;
+        pointer-events: none;
+      }
+      .script-tl {
+        background: linear-gradient(to right, rgba(5,5,6,0.66) 0%, rgba(5,5,6,0.34) 62%, transparent 100%);
+      }
+      .kicker {
+        font-family: var(--serif);
+        font-size: clamp(0.6rem, 1.4vw, 0.72rem);
+        font-weight: 700;
+        letter-spacing: 0.55em;
+        color: var(--silver);
+        margin: 0 0 0.9rem;
+        display: flex; align-items: center; gap: 0.9rem;
+      }
+      .kicker::before { content: ""; width: 52px; height: 1px; background: var(--silver); }
+      h1.title {
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: clamp(2.1rem, 7.4vw, 6rem);
+        line-height: 1.04;
+        letter-spacing: 0.12em;
+        margin: 0;
+        color: var(--ink);
+        white-space: nowrap;
+        text-shadow: 0.05em 0.05em 0 rgba(140,140,158,0.42);
+      }
+      h1.title .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+      h1.title .ch { display: inline-block; will-change: transform; }
+      h1.title .ch.sp { width: 0.42em; }
+      .title-script {
+        font-family: var(--blackletter);
+        font-weight: 700;
+        font-size: clamp(1.3rem, 3.4vw, 2.6rem);
+        letter-spacing: 0.3em;
+        line-height: 1.1;
+        color: var(--ink);
+        margin: 0.35rem 0 0 0.2rem;
+        text-shadow: 3px 3px 0 rgba(110,110,125,0.42);
+      }
+      .title-jp {
+        margin: 1.05rem 0 0;
+        font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+        font-weight: 300;
+        letter-spacing: 0.34em;
+        color: var(--silver);
+      }
+      .sig {
+        position: absolute; z-index: 4;
+        right: clamp(1rem, 4vw, 3rem);
+        bottom: clamp(4.4rem, 10vh, 6.4rem);
+        font-family: var(--blackletter);
+        font-weight: 700;
+        font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+        letter-spacing: 0.3em;
+        color: var(--silver);
+        text-shadow: 2px 2px 0 rgba(110,110,125,0.42);
+      }
+      .scroll-hint {
+        position: absolute; z-index: 4;
+        left: 50%; bottom: 0; transform: translateX(-50%);
+        display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+        font-family: var(--serif); font-size: 0.58rem; letter-spacing: 0.5em; color: var(--silver);
+      }
+      /* one continuous line : a gray lead-in descends from the artwork
+         above, passes the SCROLL label, and continues below it as the
+         loading wire, running down to the hero's bottom edge */
+      .scroll-hint .wire-up {
+        width: 1px; height: 42px;
+        background: linear-gradient(to bottom, transparent, rgba(196,196,208,0.9));
+      }
+      .scroll-hint .wire {
+        position: relative; overflow: hidden;
+        width: 1px; height: 58px;
+        background: linear-gradient(to bottom, rgba(214,214,226,0.95), rgba(140,140,154,0.42) 55%, rgba(100,100,112,0.08));
+      }
+      /* the load : a bright charge fills the wire downward like a
+         real loading bar — it travels from the line it hangs from,
+         holds at full for a beat, then empties and starts over */
+      .scroll-hint .wire::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(to bottom, rgba(208,208,222,0.4), rgba(238,238,248,0.85) 70%, #ffffff);
+        transform-origin: top center;
+        animation: wire-load 2.4s cubic-bezier(0.55, 0.06, 0.35, 1) infinite;
+      }
+      /* the glowing tip : a short near-white segment with a halo,
+         riding exactly on the fill's leading edge as it descends */
+      .scroll-hint .wire::before {
+        content: ""; position: absolute; left: 0; top: -3px; z-index: 1;
+        width: 1px; height: 6px;
+        background: #ffffff;
+        box-shadow: 0 0 7px 1px rgba(255,255,255,0.75);
+        opacity: 0;
+        animation: wire-tip 2.4s cubic-bezier(0.55, 0.06, 0.35, 1) infinite;
+      }
+      @keyframes wire-load {
+        0% { transform: scaleY(0); opacity: 0; }
+        6% { opacity: 1; }
+        50% { transform: scaleY(1); opacity: 1; }
+        74% { transform: scaleY(1); opacity: 1; }
+        92% { transform: scaleY(1); opacity: 0; }
+        100% { transform: scaleY(1); opacity: 0; }
+      }
+      @keyframes wire-tip {
+        0% { top: -3px; opacity: 0; }
+        6% { opacity: 1; }
+        50% { top: calc(100% - 3px); opacity: 1; }
+        74% { top: calc(100% - 3px); opacity: 1; }
+        92% { top: calc(100% - 3px); opacity: 0; }
+        100% { top: calc(100% - 3px); opacity: 0; }
+      }
+
+      /* ---------- SECTIONS ---------- */
+      section.zone {
+        position: relative;
+        padding: clamp(6rem, 17vh, 10rem) clamp(1.2rem, 6vw, 5rem);
+        overflow: hidden;
+      }
+      .zone-art { position: absolute; inset: 0; pointer-events: none; }
+      .zone-art svg { display: block; width: 100%; height: 100%; }
+      .zone-inner { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; }
+      .zone-head { max-width: 620px; }
+      .zone-head.right { margin-left: auto; text-align: right; }
+      .zone-head.right .kicker { flex-direction: row-reverse; }
+      .zone-no {
+        font-family: var(--serif);
+        font-size: clamp(2.2rem, 6vw, 4rem);
+        font-weight: 500;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(230,230,238,0.5);
+        line-height: 1;
+        margin: 0 0 0.6rem;
+      }
+      h2.zone-title {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: clamp(1.5rem, 4.4vw, 2.6rem);
+        letter-spacing: 0.3em;
+        margin: 0 0 0.4rem;
+        color: var(--ink);
+        text-shadow: 2px 2px 0 rgba(110,110,125,0.38);
+      }
+      .zone-sub {
+        font-size: 0.85rem; letter-spacing: 0.4em; color: var(--silver); margin: 0 0 1.6rem; font-weight: 500;
+      }
+      .zone-text {
+        font-size: clamp(0.92rem, 1.9vw, 1.02rem);
+        letter-spacing: 0.12em;
+        color: #d7d7dd;
+        max-width: 34em;
+        margin: 0;
+        text-shadow: 0 2px 0 rgba(0,0,0,0.9);
+      }
+      .zone-text + .zone-text { margin-top: 1em; }
+      .band-full { margin-top: clamp(2.5rem, 7vh, 4.5rem); position: relative; }
+      .band-full svg { display: block; width: 100%; height: auto; }
+
+      /* ---------- FINALE ---------- */
+      .finale {
+        position: relative;
+        padding: clamp(7rem, 22vh, 12rem) 1.2rem clamp(5rem, 14vh, 8rem);
+        text-align: center;
+        overflow: hidden;
+      }
+      .finale .big-script {
+        font-family: var(--blackletter);
+        font-weight: 700;
+        font-size: clamp(1.7rem, 5.6vw, 4rem);
+        letter-spacing: 0.22em;
+        line-height: 1.35;
+        color: var(--ink);
+        margin: 0;
+        text-shadow: 4px 4px 0 rgba(110,110,125,0.38);
+      }
+      .finale .fin-jp { margin: 1.6rem 0 0; font-size: 0.9rem; letter-spacing: 0.42em; color: var(--silver); }
+      .finale .fin-sig {
+        margin-top: 3.2rem;
+        font-family: var(--blackletter);
+        font-weight: 700;
+        font-size: 1.3rem; letter-spacing: 0.3em; color: var(--silver);
+        display: inline-block;
+        text-shadow: 2px 2px 0 rgba(110,110,125,0.42);
+      }
+      .fin-rule { width: min(420px, 70vw); height: 1px; margin: 3rem auto 0; background: linear-gradient(to right, transparent, var(--gray), transparent); }
+      .fin-note {
+        margin: 1.4rem auto 0; max-width: 90vw;
+        font-family: var(--serif); font-size: 0.6rem; letter-spacing: 0.44em; color: var(--dim);
+      }
+
+      @media (min-width: 641px) {
+        /* desktop : "Always" rides high under the top edge, clear of
+           the flower and diamond motifs below it, and the title block
+           is shrunk and pinned hard into the bottom-left corner so its
+           top edge and right edge both end well before the bird's
+           head, beak and patterned torso begin */
+        .corner.tl, .corner.tr { top: 0.6rem; }
+        .script-tl { top: 1.9rem; left: 1.1rem; font-size: 1.45rem; }
+        .title-block { left: 0.85rem; bottom: 0.15rem; max-width: min(94vw, 600px); }
+        .title-block .kicker { margin-bottom: 0.45rem; font-size: 0.64rem; letter-spacing: 0.32em; gap: 0.7rem; }
+        .title-block .kicker::before { width: 38px; }
+        h1.title { font-size: clamp(1.9rem, 3.4vw, 3.5rem); letter-spacing: 0.12em; line-height: 1.04; }
+        .title-script { font-size: clamp(1.08rem, 2vw, 1.68rem); margin-top: 0.25rem; }
+        .title-jp { margin-top: 0.45rem; font-size: 0.82rem; }
+      }
+      @media (max-width: 640px) {
+        .script-tl { font-size: 1.25rem; top: 2.95rem; }
+        .corner { font-size: 0.52rem; letter-spacing: 0.3em; }
+        .title-block { bottom: 5.2rem; }
+        .sig { bottom: 5rem; }
+        .scroll-hint { left: auto; right: 1.1rem; transform: none; bottom: 0; gap: 0.35rem; }
+        .scroll-hint .wire-up { height: 12px; }
+        .scroll-hint .wire { height: 24px; }
+        h1.title { font-size: 7.2vw; letter-spacing: 0.04em; }
+        .zone-head.right { text-align: left; }
+        .zone-head.right .kicker { flex-direction: row; }
+      }
+      @media (max-width: 700px) {
+        /* portrait : the hero becomes one stacked poster instead of a
+           full-screen frame — the drawing fills the width at its own
+           1200:760 aspect (the JS already switches it to "meet" here,
+           so nothing is cropped and nothing letterboxes), and the title
+           block flows directly beneath the drawing — never overlapping
+           it, so the fringe zigzag and the bird's tail stay fully
+           visible inside the frame and the lettering follows the
+           poster like a caption. No black void above or below the
+           composition, the lettering is sized
+           to the phone's width, and the top strip holds the corner
+           marks and the script line clear of the artwork. */
+        .hero { min-height: 0; display: flex; flex-direction: column; padding: 5.6rem 0 4.9rem; }
+        .hero-art { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 1200 / 760; flex: none; }
+        .script-tl { top: 3.05rem; left: 1rem; font-size: 1.02rem; letter-spacing: 0.21em; }
+        .title-block { position: relative; left: auto; bottom: auto; max-width: none; margin: 0.35rem 1rem 0; }
+        .title-block .kicker { font-size: 0.62rem; letter-spacing: 0.26em; gap: 0.7rem; margin-bottom: 0.55rem; }
+        .title-block .kicker::before { width: 38px; }
+        h1.title { font-size: 6.6vw; letter-spacing: 0.05em; }
+        .title-script { font-size: 1.28rem; letter-spacing: 0.3em; margin-top: 0.3rem; }
+        .title-jp { font-size: 0.8rem; letter-spacing: 0.3em; margin-top: 0.6rem; }
+        .sig { bottom: 5.05rem; right: 1rem; }
+        .scroll-hint { left: 50%; right: auto; transform: translateX(-50%); bottom: 0.55rem; }
+      }
+      @media (max-width: 380px) {
+        /* the narrowest phones : tighten the tracked lines so the
+           kicker and the script line still hold on one line each */
+        .title-block .kicker { font-size: 0.56rem; letter-spacing: 0.18em; }
+        .script-tl { font-size: 0.92rem; letter-spacing: 0.17em; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .scroll-hint .wire::after { animation: none; transform: scaleY(1); opacity: 0.5; }
+        .scroll-hint .wire::before { animation: none; opacity: 0; }
+      }
+    
